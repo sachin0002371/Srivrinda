@@ -23,12 +23,12 @@ export async function GET() {
 
   for (const dir of dirs) {
     try {
-      archive.directory(path.join(root, dir) + '/', dir)
+      archive.directory(path.join(/*turbopackIgnore: true*/ root, dir) + '/', dir)
     } catch { /* skip missing */ }
   }
   for (const file of files) {
     try {
-      archive.file(path.join(root, file), { name: file })
+      archive.file(path.join(/*turbopackIgnore: true*/ root, file), { name: file })
     } catch { /* skip missing */ }
   }
 

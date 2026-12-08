@@ -21,12 +21,21 @@ const TESTIMONIALS = [
 ]
 
 export default async function HomePage() {
-  const [featured, newArrivals, categories, topSelling] = await Promise.all([
-    db.product.findMany({ where: { isActive: true, isFeatured: true }, include: { category: true }, take: 8, orderBy: { rating: 'desc' } }),
-    db.product.findMany({ where: { isActive: true, isNewArrival: true }, include: { category: true }, take: 8, orderBy: { createdAt: 'desc' } }),
-    db.category.findMany({ where: { featured: true }, orderBy: { sortOrder: 'asc' }, include: { _count: { select: { products: { where: { isActive: true } } } } } }),
-    db.product.findMany({ where: { isActive: true }, orderBy: { sold: 'desc' }, take: 4, include: { category: true } }),
-  ])
+  let featured: Awaited<ReturnType<typeof db.product.findMany<{ include: { category: true } }>>> = []
+  let newArrivals: typeof featured = []
+  let categories: Awaited<ReturnType<typeof db.category.findMany<{ include: { _count: { select: { products: true } } } }>>> = []
+  let topSelling: typeof featured = []
+
+  try {
+    ;[featured, newArrivals, categories, topSelling] = await Promise.all([
+      db.product.findMany({ where: { isActive: true, isFeatured: true }, include: { category: true }, take: 8, orderBy: { rating: 'desc' } }),
+      db.product.findMany({ where: { isActive: true, isNewArrival: true }, include: { category: true }, take: 8, orderBy: { createdAt: 'desc' } }),
+      db.category.findMany({ where: { featured: true }, orderBy: { sortOrder: 'asc' }, include: { _count: { select: { products: { where: { isActive: true } } } } } }),
+      db.product.findMany({ where: { isActive: true }, orderBy: { sold: 'desc' }, take: 4, include: { category: true } }),
+    ])
+  } catch (err) {
+    console.error('HomePage DB error:', err)
+  }
 
   const fp = featured.map(p => serializeProduct(p, p.category))
   const np = newArrivals.map(p => serializeProduct(p, p.category))

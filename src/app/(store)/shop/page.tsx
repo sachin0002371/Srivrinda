@@ -42,28 +42,37 @@ export default async function ShopPage({
 
   const where = buildProductWhere({ category, search, min, max, size })
 
-  const [products, total, categories, currentCategory] = await Promise.all([
-    db.product.findMany({
-      where,
-      orderBy: buildProductOrderBy(sort),
-      skip: (page - 1) * PER_PAGE,
-      take: PER_PAGE,
-      include: { category: true },
-    }),
-    db.product.count({ where }),
-    db.category.findMany({
-      orderBy: { sortOrder: 'asc' },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        _count: { select: { products: { where: { isActive: true } } } },
-      },
-    }),
-    category
-      ? db.category.findUnique({ where: { slug: category } })
-      : Promise.resolve(null),
-  ])
+  let products: Awaited<ReturnType<typeof db.product.findMany<{ include: { category: true } }>>> = []
+  let total = 0
+  let categories: ShopCategory[] = []
+  let currentCategory: Awaited<ReturnType<typeof db.category.findUnique>> = null
+
+  try {
+    ;[products, total, categories, currentCategory] = await Promise.all([
+      db.product.findMany({
+        where,
+        orderBy: buildProductOrderBy(sort),
+        skip: (page - 1) * PER_PAGE,
+        take: PER_PAGE,
+        include: { category: true },
+      }),
+      db.product.count({ where }),
+      db.category.findMany({
+        orderBy: { sortOrder: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          _count: { select: { products: { where: { isActive: true } } } },
+        },
+      }),
+      category
+        ? db.category.findUnique({ where: { slug: category } })
+        : Promise.resolve(null),
+    ])
+  } catch (err) {
+    console.error('ShopPage DB error:', err)
+  }
 
   const items = products.map((p) => serializeProduct(p, p.category))
   const filterCategories: ShopCategory[] = categories.map((c) => ({

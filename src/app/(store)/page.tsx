@@ -81,7 +81,7 @@ export default async function HomePage() {
         </div>
         <div className="relative order-1 lg:order-2 min-h-[420px] lg:min-h-[720px] overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={HOME_IMAGES.heroMain} alt="Sri Vrinda bridal couture — a bride in hand-embroidered attire" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={HOME_IMAGES.heroMain} alt="Sri Vrinda bridal couture — a bride in hand-embroidered attire" className="absolute inset-0 h-full w-full object-cover object-[60%_15%]" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent" />
           <div className="absolute bottom-6 right-6 hidden sm:block bg-background/90 px-5 py-4 backdrop-blur">
             <div className="flex items-center gap-4">

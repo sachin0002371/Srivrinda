@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { getSessionUser, hasPerm } from '@/lib/auth'
 import { serializeProduct } from '@/lib/types'
@@ -43,6 +44,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   await db.activityLog.create({
     data: { userId: user!.id, userName: user!.name, action: 'Product Update', detail: `Updated "${product.name}"` },
   })
+  revalidatePath('/', 'layout')
+  revalidatePath(`/product/${product.slug}`)
   return NextResponse.json({ product: serializeProduct(product, product.category) })
 }
 
@@ -58,10 +61,14 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     await db.activityLog.create({
       data: { userId: user!.id, userName: user!.name, action: 'Product Delete', detail: `Deleted "${existing.name}"` },
     })
+    revalidatePath('/', 'layout')
+    revalidatePath(`/product/${existing.slug}`)
     return NextResponse.json({ ok: true })
   } catch {
     // referenced by order items → soft-delete
     await db.product.update({ where: { id }, data: { isActive: false, stock: 0 } })
+    revalidatePath('/', 'layout')
+    revalidatePath(`/product/${existing.slug}`)
     return NextResponse.json({ ok: true, softDeleted: true, message: 'Product is referenced by orders — archived instead of deleted.' })
   }
 }

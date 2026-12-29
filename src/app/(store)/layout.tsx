@@ -3,7 +3,7 @@ import { SiteHeader } from '@/components/site/header'
 import { SiteFooter } from '@/components/site/footer'
 import { CartDrawer } from '@/components/site/cart-drawer'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 86400
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   let cats: { id: string; name: string; slug: string }[] = []

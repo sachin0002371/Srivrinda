@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { SessionUser, CartSummary } from '@/lib/types'
 
 // ---------------- session ----------------
@@ -76,14 +76,25 @@ export function Providers({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
+  const prevUserIdRef = useRef<string | null | undefined>(undefined)
+
   useEffect(() => {
     refreshSession()
     refreshCart()
   }, [refreshSession, refreshCart])
 
-  // reload cart when the login state changes
+  // reload cart only when the user actually logs in or logs out after initial load
   useEffect(() => {
-    if (!sessionLoading) refreshCart()
+    if (sessionLoading) return
+    const currentId = user?.id ?? null
+    if (prevUserIdRef.current === undefined) {
+      prevUserIdRef.current = currentId
+      return
+    }
+    if (prevUserIdRef.current !== currentId) {
+      prevUserIdRef.current = currentId
+      refreshCart()
+    }
   }, [sessionLoading, user?.id, refreshCart])
 
   const addItem = useCallback(async (productId: string, size: string | null, qty = 1) => {

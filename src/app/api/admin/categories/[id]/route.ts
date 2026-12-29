@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { getSessionUser, hasPerm } from '@/lib/auth'
 
@@ -17,6 +18,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if ('featured' in b) data.featured = !!b.featured
   if ('sortOrder' in b) data.sortOrder = parseInt(b.sortOrder) || existing.sortOrder
   const category = await db.category.update({ where: { id }, data })
+  revalidatePath('/', 'layout')
   return NextResponse.json({ category })
 }
 
@@ -29,5 +31,6 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ error: `Cannot delete — ${count} products use this category. Move them first.` }, { status: 409 })
   }
   await db.category.delete({ where: { id } })
+  revalidatePath('/', 'layout')
   return NextResponse.json({ ok: true })
 }

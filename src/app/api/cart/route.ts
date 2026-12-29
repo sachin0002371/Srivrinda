@@ -1,18 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { db } from '@/lib/db'
-import { getSessionUser, CART_COOKIE, cartCookieOptions } from '@/lib/auth'
+import { getSessionUser, TOKEN_COOKIE, CART_COOKIE, cartCookieOptions } from '@/lib/auth'
 import { readCartToken, findCart, cartSummary } from '@/lib/cart'
+
+const EMPTY_CART = { items: [], subtotal: 0, mrpTotal: 0, count: 0, freeShippingAbove: 999, flatShipping: 149 }
 
 async function respondCart(tokenOverride?: string) {
   const user = await getSessionUser()
   const token = tokenOverride ?? (await readCartToken())
+  if (!user && !token) return EMPTY_CART
   const cart = await findCart(user?.id ?? null, token)
-  if (!cart) return { items: [], subtotal: 0, mrpTotal: 0, count: 0, freeShippingAbove: 999, flatShipping: 149 }
+  if (!cart) return EMPTY_CART
   return cartSummary(cart.items.filter((i: any) => i.product?.isActive))
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // Fast path: if guest has neither session nor cart cookie, skip all DB queries
+  if (!req.cookies.get(TOKEN_COOKIE)?.value && !req.cookies.get(CART_COOKIE)?.value) {
+    return NextResponse.json({ summary: EMPTY_CART })
+  }
   return NextResponse.json({ summary: await respondCart() })
 }
 

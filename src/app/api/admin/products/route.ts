@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { getSessionUser, hasPerm } from '@/lib/auth'
 import { serializeProduct, safeJson } from '@/lib/types'
@@ -83,5 +84,6 @@ export async function POST(req: NextRequest) {
   await db.activityLog.create({
     data: { userId: user!.id, userName: user!.name, action: 'Product Upload', detail: `Created "${product.name}" (₹${product.price.toLocaleString('en-IN')})` },
   })
+  revalidatePath('/', 'layout')
   return NextResponse.json({ product: serializeProduct(product, product.category) })
 }

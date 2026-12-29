@@ -44,7 +44,7 @@ export default async function ShopPage({
 
   let products: Awaited<ReturnType<typeof db.product.findMany<{ include: { category: true } }>>> = []
   let total = 0
-  let categories: ShopCategory[] = []
+  let categories: { id: string; name: string; slug: string; _count: { products: number } }[] = []
   let currentCategory: Awaited<ReturnType<typeof db.category.findUnique>> = null
 
   try {

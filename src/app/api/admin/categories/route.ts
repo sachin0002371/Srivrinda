@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { getSessionUser, hasPerm } from '@/lib/auth'
 
@@ -37,5 +38,6 @@ export async function POST(req: NextRequest) {
   await db.activityLog.create({
     data: { userId: user!.id, userName: user!.name, action: 'Category Create', detail: `Created category "${category.name}"` },
   })
+  revalidatePath('/', 'layout')
   return NextResponse.json({ category })
 }

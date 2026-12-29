@@ -14,6 +14,8 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 
+export const revalidate = 86400
+
 export async function generateMetadata({
   params,
 }: {

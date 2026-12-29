@@ -5,7 +5,7 @@ import { HOME_IMAGES } from '@/lib/home-images'
 import { ProductCard, StarRating } from '@/components/site/product-card'
 import { ArrowRight, Scissors, Sparkles, Truck, RefreshCcw, Instagram } from 'lucide-react'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 86400
 
 const USPS = [
   { icon: Scissors, title: 'Hand-Embroidered', text: '400+ hours of karigari in every heirloom piece' },
@@ -112,36 +112,43 @@ export default async function HomePage() {
       </section>
 
       {/* ---------- Shop by category ---------- */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 py-20">
-        <div className="flex items-end justify-between gap-6">
-          <div>
-            <span className="text-xs uppercase tracking-luxe text-gold-dark">Find your silhouette</span>
-            <h2 className="mt-3 font-display text-3xl sm:text-4xl">Shop by Category</h2>
-          </div>
-          <Link href="/shop" className="hidden sm:inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-ink hover:text-gold-dark">
-            View all <ArrowRight className="h-4 w-4" />
-          </Link>
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-20">
+        <div className="text-center">
+          <span className="text-xs uppercase tracking-luxe text-gold-dark">Find your silhouette</span>
+          <h2 className="mt-3 font-display text-3xl sm:text-4xl">Shop by Category</h2>
+          <div className="mx-auto mt-5 hairline w-40" />
         </div>
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+        <div className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-10 sm:gap-x-10 sm:gap-y-12">
           {categories.map((c, idx) => (
             <Link
               key={c.slug}
               href={`/shop?category=${c.slug}`}
-              className={`group relative overflow-hidden bg-secondary ${idx === 0 || idx === 3 ? 'sm:col-span-2 lg:col-span-1' : ''}`}
+              className="group flex w-[42%] sm:w-[28%] lg:w-[21%] flex-col items-center text-center"
             >
-              <div className="relative aspect-[4/5] sm:aspect-[3/4]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.image ?? HOME_IMAGES.lookbook[idx % 4]} alt={c.name} className="img-zoom h-full w-full object-cover" loading="lazy" />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-5">
-                  <div className="text-[10px] uppercase tracking-[0.25em] text-gold-soft">{(c as any)._count?.products ?? 0} ensembles</div>
-                  <div className="mt-1 font-display text-xl text-white sm:text-2xl">{c.name}</div>
-                  <div className="mt-1 text-xs text-white/70">{c.tagline}</div>
+              <div className="relative h-32 w-32 sm:h-40 sm:w-40 rounded-full p-1.5 ring-1 ring-gold/35 transition-all duration-300 group-hover:ring-gold group-hover:shadow-lg">
+                <div className="h-full w-full overflow-hidden rounded-full bg-secondary">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={c.image ?? HOME_IMAGES.lookbook[idx % 4]}
+                    alt={c.name}
+                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
+                  />
                 </div>
-                <div className="absolute inset-0 border border-white/0 transition-colors duration-500 group-hover:border-gold/70" />
+              </div>
+              <div className="mt-4 font-display text-lg text-ink transition-colors group-hover:text-gold-dark">
+                {c.name}
+              </div>
+              <div className="mt-0.5 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                {(c as any)._count?.products ?? 0} ensembles
               </div>
             </Link>
           ))}
+        </div>
+        <div className="mt-10 text-center">
+          <Link href="/shop" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-ink hover:text-gold-dark">
+            View all collections <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 
